@@ -305,7 +305,7 @@ function renderResult(data) {
       meta = `信心值 ${ans.confidence ?? "—"}`;
     } else if (ans.type === "score") {
       val = ans.score ?? "—";
-      meta = `有序等級上的機率加權位置 · 信心值 ${ans.confidence ?? "—"}`;
+      meta = `機率加權的有序等級位置（不是信心值）· 獨立信心欄位 ${ans.confidence ?? "—"}`;
     }
     card.append(el("div", { class: "val" }, String(val)));
     if (meta) card.append(el("div", { class: "meta" }, meta));

@@ -1,7 +1,7 @@
 # Jevai：TypeSafe AI 的 System One 決策模型 — 正體中文參考文件
 
-> 本倉庫是 **Jev 1.13**（TypeSafe AI 推出的第一款 **System One 決策模型**）的正體中文整合參考文件。
-> 內容整合自底下兩份公開社群文件，並以正體中文翻譯、統整；**非 TypeSafe AI 官方文件**，實際行為以官方文件與 API 為準。
+> 本倉庫是 **Jev 1.13**（TypeSafe AI 的 System One 決策模型）的第三方正體中文研究整合與示範程式；不是 TypeSafe AI 的官方文件。
+> 內容參照公開社群文件與產品官方文件，並以正體中文整理：
 
 | 來源 | 倉庫 | 內容 |
 |------|------|------|
@@ -14,6 +14,8 @@
 - **測試真實請求**　[GitHub Pages 測試台](https://tboydar.github.io/jevai-typesafe-info-zh-tw/) 會將金鑰和輸入內容直接送往所選端點。請先確認網址可信任，並使用不含個資的範例。
 - **閱讀案例與出處**　[四個應用案例](docs/04-use-cases.md) · [來源整理](docs/sources.md) · [授權條款](LICENSE)
 
+
+> **實作範圍：** 此 repo 沒有模型分類器、跨供應商路由服務或 agent executor。`demo/src/routing-policy.ts` 是離線參考 helper，尚未串接 Hono API；子代理配額只是未實作的設計建議，不會限制 Claude Code、Codex、Pi 或其他 executor。
 
 ---
 
@@ -39,8 +41,10 @@ TypeSafe 將 System One 定位為供程式呼叫的決策模型：相較於文�
 | type | 回傳 | 用途 |
 |------|------|------|
 | `choice` | 1–255 個選項中選一 + 各選項機率 | 路由、分類 |
-| `score` | 依 2–10 個有序 levels 回傳 0 起始的機率加權位置，可為小數 | 風險、急迫性、品質、契合度 |
+| `score` | 依 2–10 個有序 levels 回傳 0 起始的機率加權位置，可為小數；`confidence` 是另一個欄位 | 風險、急迫性、品質、契合度 |
 | `noul` | 是/否問題的 yes 機率 0–1，沒有獨立信心欄位 | 閘門（gate）、過濾、護欄（guardrail） |
+
+`score` 是有序等級上的位置，不是機率、信心值或校準信心；`confidence` 另行回傳，仍不保證個案正確或適合直接採取高影響動作。請同時檢視選項/等級機率分布，並用自己的標註資料與 holdout 驗證門檻。
 
 每個問題都提供 `type` 與 `instructions`，再加上自己的 `criteria` 形狀；所有問題**並行解析**，共享同一份 state。
 
@@ -56,7 +60,7 @@ TypeSafe 將 System One 定位為供程式呼叫的決策模型：相較於文�
 
 - **不生成自由文字** — 回傳型別化欄位；API 錯誤或語意判斷仍需處理
 - **固定回應欄位** — 有助於減少文字解析；仍要處理拒答、錯誤與語意錯判
-- **輸出隨原語而異** — Choice/Score 提供機率分布與信心值；Noul 提供 yes 機率，沒有獨立信心值
+- **輸出隨原語而異** — Choice/Score 提供機率分布與獨立的信心欄位；Score 數值本身不是信心值。Noul 提供 yes 機率，沒有獨立信心值
 - **只有三種原語** — noul、choice、score
 - **所有問題並行解析** — 對同一份共享 state
 - **沒有取樣旋鈕** — temperature 與 top_p 不適用
