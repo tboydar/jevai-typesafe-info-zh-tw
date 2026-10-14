@@ -33,7 +33,7 @@ bun run dev        # http://localhost:3000
 - **端點可選**：預設官方 `https://api.typesafe.ai/v1/systemone`，或選「自訂端點…」填入可信任的 HTTPS 網址。變更端點會清空 Token，請先確認網址再輸入金鑰。請求不會跟隨重新導向。
 - 直接由瀏覽器呼叫該端點（需該端點允許 CORS）
 
-> 部署方式：GitHub Pages 由 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 自動發布（push 到 `main` 時觸發）。
+> 部署方式：[`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 只在 push 到 `main` 或手動觸發時發布；pull request 沒有 Pages 預覽。
 
 ### 沒有金鑰也能跑（離線模擬模式）
 
@@ -81,7 +81,8 @@ demo/
 ## 開發驗證
 
 ```bash
-bunx tsc --noEmit
+bun run typecheck
+bun run test
 ```
 
-本 demo 目前沒有自動化測試；型別檢查可驗證 `src/` 的 TypeScript 程式碼。
+`bun run test` 執行離線政策 helper 的測試，只使用合成資料。它們檢查政策 helper 的分支，不驗證 Jev、Laya、OpenAI、Microsoft 的真實表現、API 額度或 executor 限制。型別檢查可驗證 `src/` 的 TypeScript 程式碼。
