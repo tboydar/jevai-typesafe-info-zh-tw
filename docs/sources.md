@@ -17,6 +17,10 @@
 | calibrated probabilities | 校準機率 |
 | confidence | 信心值 |
 | decision primitive | 決策原語 |
+| noul | noul（是/否機率，0–1） |
+| choice | choice（單選） |
+| score | score（有序評分） |
+| criteria | criteria（問題附帶的選項或條件定義） |
 | routing / triage | 路由 / 分流 |
 | guardrail / gate | 護欄 / 閘門 |
 | state | 狀態（模型讀取的程式脈絡） |

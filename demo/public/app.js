@@ -1,5 +1,5 @@
 /* Jev 決策測試台 — 前端邏輯
- * 雙模式：
+ * 兩種部署模式（proxy/static）；proxy 在無金鑰時進入離線模擬：
  *   - proxy 模式：由本機 bun + hono server 代理（/api/systemone），可無金鑰離線模擬
  *   - static 模式：GitHub Pages 靜態部署，直接從瀏覽器呼叫使用者的端點＋Token
  */
@@ -15,7 +15,7 @@ const rawEl = $("#raw");
 const LS_KEY = "jevai_settings";
 const DEFAULT_ENDPOINT = "https://api.typesafe.ai/v1/systemone";
 
-let mode = "proxy"; // 'proxy' | 'static'
+let mode = "proxy"; // 'proxy' | 'static' | 'mock'
 let questionRows = [];
 
 /* ── 設定（Token + 端點）──────────────────── */
@@ -89,7 +89,7 @@ function renderModeBanner() {
     dot.style.background = "var(--ok)";
     $("#mode-text").textContent = "真實模式：已偵測到後端 proxy，將由本機伺服器呼叫 api.typesafe.ai。";
   }
-  $("#conn-msg").textContent = mode === "static" ? "Token 僅存於本瀏覽器 localStorage，不會外送。" : "此模式由後端 proxy 處理金鑰，前端不需填 Token。";
+  $("#conn-msg").textContent = mode === "static" ? "Token 僅存於本瀏覽器 localStorage；呼叫時只會送到你選擇的 API 端點。" : "此模式由後端 proxy 處理金鑰，前端不需填 Token。";
 }
 
 /* ── 問題列 ─────────────────────────────── */
@@ -320,7 +320,7 @@ function renderResult(data) {
 async function init() {
   initSettings();
 
-  // 預設範例：帳務 triage
+  // 預設範例：帳務分流
   addQuestionRow({ name: "topic", type: "choice", instructions: "這個問題的類別是？", criteria: '{"billing":"帳務/扣款問題","bug":"產品異常","other":"其他"}' });
   addQuestionRow({ name: "urgent", type: "noul", instructions: "需要立刻轉真人處理嗎？", criteria: "" });
 

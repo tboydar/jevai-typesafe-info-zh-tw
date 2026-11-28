@@ -1,7 +1,7 @@
 # Jevai：TypeSafe AI 的 System One 決策模型 — 正體中文參考文件
 
 > 本倉庫是 **Jev 1.13**（TypeSafe AI 推出的第一款 **System One 決策模型**）的正體中文整合參考文件。
-> 內容整合自底下兩份公開社群文件，並以正體中文翻譯、統整：
+> 內容整合自底下兩份公開社群文件，並以正體中文翻譯、統整；**非 TypeSafe AI 官方文件**，實際行為以官方文件與 API 為準。
 
 | 來源 | 倉庫 | 內容 |
 |------|------|------|
@@ -33,13 +33,13 @@
 
 | type | 回傳 | 用途 |
 |------|------|------|
-| `choice` | 255 個選項中選一 + 各選項機率 | 路由、分類 |
+| `choice` | 最多 255 個選項中選一 + 各選項機率 | 路由、分類 |
 | `score` | 2–10 級有序量表上的分數 | 風險、急迫性、品質、契合度 |
 | `noul` | 校準的 yes/no，以 0–1 機率表示 | 閘門（gate）、過濾、護欄（guardrail） |
 
 每個問題都提供 `type` 與 `instructions`，再加上自己的 `criteria` 形狀；所有問題**並行解析**，共享同一份 state。
 
-```json
+```jsonc
 { "type": "noul",   "noul": 0.29 }                        // 布林 · 機率 0–1
 { "type": "choice", "choice": "billing", "confidence": 1.0 } // 單選 · 最多 255 選項
 { "type": "score",  "score": 3.0, "confidence": 1.0 }       // 序數 · 2–10 有序等級
@@ -49,7 +49,7 @@
 
 ## 核心特性
 
-- **不生成文字** — 沒有訊息、說明、摘要或���式碼
+- **不生成文字** — 沒有訊息、說明、摘要或程式碼
 - **不可能回傳無效形狀** — 輸出型別事先固定
 - **每次答案都有校準機率** + 信心值
 - **只有三種原語** — noul、choice、score
@@ -95,6 +95,30 @@ curl -X POST https://api.typesafe.ai/v1/systemone \
 
 ---
 
+## 本機 demo：安裝與使用
+
+### 需求
+
+- [Bun](https://bun.sh) 1.4 以上（`demo/bun.lock` 使用 lockfileVersion 2；demo 使用 Bun 執行 Hono server）
+
+### 啟動
+
+```bash
+cd demo
+bun install
+
+# 選用：設定真實 API 金鑰；未設定時會進入離線模擬模式
+export TYPESAFE_API_KEY=your_key_here
+
+bun run dev
+```
+
+打開 http://localhost:3000 即可編輯 state 與問題、送出決策請求。`demo/.env.example` 列出支援的環境變數（`TYPESAFE_API_KEY`、選用的 `PORT`）；若想用 `.env` 管理，可複製範例後填入自己的金鑰。
+
+> 沒有 API 金鑰也能直接 `bun run dev`；此時後端會回傳 `demo/src/mock.ts` 產生的模擬回答，僅用來測試 UI 流程，不代表真實模型品質。
+
+---
+
 ## 與一般 LLM 的比較
 
 | 屬性 | 一般 LLM | Jev 1.13 |
@@ -133,12 +157,28 @@ curl -X POST https://api.typesafe.ai/v1/systemone \
 
 ---
 
-## 目錄
+## 專案結構
 
-- [demo/](demo/) — bun + hono fullstack 測試網站
-- [demo/public/](demo/public/) — 純靜態前端（GitHub Pages 部署用，支援使用者自填 Token／端點）
-- [docs/04-use-cases.md](docs/04-use-cases.md) — 深入使用案例
-- [docs/sources.md](docs/sources.md) — 來源與整合說明、名詞對照
+```text
+.
+├── README.md                  專案簡介、快速上手與常見問題
+├── WORKLOG.md                 建立過程與驗證記錄
+├── LICENSE                    MIT 授權
+├── docs/
+│   ├── 04-use-cases.md        深入使用案例
+│   └── sources.md             來源、授權與名詞對照
+├── demo/
+│   ├── src/index.ts           Hono server：代理 API、提供靜態檔、切換模擬模式
+│   ├── src/types.ts           SystemOne 請求/回應型別
+│   ├── src/mock.ts            離線模擬回答
+│   ├── public/                單頁前端（無框架、無 build step）
+│   ├── package.json           demo 啟動指令與相依套件
+│   ├── tsconfig.json          TypeScript 設定
+│   ├── bun.lock               Bun 相依版本鎖定（lockfileVersion 2）
+│   ├── .env.example           環境變數範例
+│   └── README.md              demo 安裝、API 與部署說明
+└── .github/workflows/pages.yml  GitHub Pages 部署流程
+```
 
 ---
 
@@ -154,6 +194,26 @@ curl -X POST https://api.typesafe.ai/v1/systemone \
 | 端點選擇 | 固定官方端點 | 可選**官方端點**或**填自訂端點** |
 | 無金鑰 | 離線模擬模式 | 需填 Token 才能呼叫 |
 | CORS | 由後端 proxy 解決 | 靠 API 允許跨域（自訂端點若擋 CORS 則無法直接呼叫） |
+
+---
+
+## 常見問題
+
+### 沒有 API 金鑰可以試用嗎？
+
+可以，但僅限本機 server 模式。未設定 `TYPESAFE_API_KEY` 時，`bun run dev` 會進入離線模擬模式；GitHub Pages 靜態版沒有後端可產生模擬回答，因此必須填入自己的 API Token 才能呼叫。
+
+### API Token 會送到哪裡？
+
+GitHub Pages 靜態模式下，Token 只保存在瀏覽器的 localStorage；送出請求時會作為 `Authorization` 標頭送到你選擇的 API 端點。本機 proxy 模式則由後端讀取 `TYPESAFE_API_KEY`，前端不需要填 Token。
+
+### 自訂端點為什麼可能呼叫失敗？
+
+瀏覽器直接呼叫 API 時受 CORS 限制。若自訂端點未允許跨域請求，請改用本機 `bun run dev`，由後端 proxy 呼叫。
+
+### 模擬回答可以拿來評估模型品質嗎？
+
+不行。離線模擬模式只根據輸入產生固定外觀的示範資料，用途是測試 UI 與整合流程，不代表真實模型輸出或品質。
 
 ---
 

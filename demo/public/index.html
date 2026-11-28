@@ -12,7 +12,7 @@
   <div class="wrap">
     <div class="eyebrow">Jevai · TypeSafe AI — System One 決策模型</div>
     <h1>Jev 決策測試台</h1>
-    <p class="lede">給 Jev 一段程式狀態（state）與幾個問題，立即查看它回傳的<strong>型別化、校準化決策</strong>。</p>
+    <p class="lede">給 Jev 一段程式狀態（state）與幾個問題，立即查看它回傳的<strong>型別化且附校準機率的決策</strong>。</p>
     <div id="mode-banner" class="banner" hidden>
       <span id="mode-dot"></span><span id="mode-text"></span>
     </div>
@@ -24,14 +24,14 @@
     <div class="row-head">
       <h2>⚙ 連線設定</h2>
       <details id="conn-help"><summary>說明</summary>
-        <p class="hint">API Token 只存在你的瀏覽器（localStorage），不會送出給任何伺服器。端點可選預設官方端點，或自行填寫。</p>
+        <p class="hint">API Token 只儲存在你的瀏覽器（localStorage）；靜態模式呼叫時，只會作為 Authorization 標頭送到你選擇的 API 端點。端點可選預設官方端點，或自行填寫。</p>
       </details>
     </div>
     <div class="conn-grid">
       <div>
         <label for="token" class="lbl">API Token（TypeSafe API Key）</label>
         <div class="token-row">
-          <input id="token" type="password" placeholder="tk_… 或你自己的金鑰" autocomplete="off" spellcheck="false" />
+          <input id="token" type="password" placeholder="填入你的 API 金鑰" autocomplete="off" spellcheck="false" />
           <button id="toggle-token" class="btn ghost" type="button" title="顯示/隱藏">👁</button>
         </div>
       </div>

@@ -37,7 +37,7 @@
 
 4. **GitHub Pages 部署 + 使用者自填 Token／端點**
    - 前端改為**雙模式**：本機 server proxy 模式 vs GitHub Pages 靜態模式（自動偵測 `/api/health` 是否存在）。
-   - 新增「⚙ 連線設定」面板：使用者填 API Token（存 localStorage，不外送）、可選**預設官方端點**或**自訂端點**。
+   - 新增「⚙ 連線設定」面板：使用者填 API Token（存 localStorage；呼叫時送到所選 API 端點）、可選**預設官方端點**或**自訂端點**。
    - GitHub Actions（`.github/workflows/pages.yml`）自動部署 `demo/public/` → GitHub Pages。
    - 線上版已成功部署並驗證首頁 / app.js / style.css 均 200 OK。
 
@@ -55,8 +55,8 @@
 
 ### 已知事項 / 注意事項
 
-- `jitney typesafe github pages 模式` 需使用者自行填 Token 才能呼叫真實 API；瀏覽器直接打 API 依賴官方端點允許 CORS，自訂端點若擋 CORS 則無法從靜態頁呼叫（可改用本機 server proxy 模式）。
-- 靜態模式使用的 Pages URL 帶 `zh-tw` 後綴，以對映「繁體中文」定位。
+- GitHub Pages 靜態模式需使用者自行填 Token 才能呼叫真實 API；瀏覽器直接打 API 依賴官方端點允許 CORS，自訂端點若擋 CORS 則無法從靜態頁呼叫（可改用本機 server proxy 模式）。
+- 靜態模式使用的 Pages URL 帶 `zh-tw` 後綴，以對應「正體中文」定位。
 - 第三方社群文件內容非官方背書，實際行為以官方（typesafe.ai）為準。
 
 ### 後續可做
