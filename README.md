@@ -8,21 +8,26 @@
 | 📄 模型參考文件 | [`Satvik-codes/jevai-info-typesafe`](https://github.com/Satvik-codes/jevai-info-typesafe) | Jev 1.13 概覽、決策原語、LLM 對比、使用案例 |
 | 🛠️ 開發者筆記 | [`codaaiteam/jev-typesafe-ai`](https://github.com/codaaiteam/jev-typesafe-ai) | 快速上手、curl 範例、常見使用案例、連結 |
 
-> 🧪 **想直接動手試？** 本倉庫附一個 **bun + hono 的 fullstack demo 網站**（`demo/`），可編輯 state 與問題、即時查看決策結果；有 API 金鑰就真實呼叫，沒金鑰也有離線模擬模式。
-> 也可在 **GitHub Pages 線上試用** → **https://tboydar.github.io/jevai-typesafe-info-zh-tw/**
-> 見 [`demo/README.md`](demo/README.md)。
+## 選擇試用方式
+
+- **先試介面**　依照 [本機示範說明](demo/README.md) 啟動 Bun 與 Hono，略過金鑰設定即可使用模擬資料。
+- **測試真實請求**　[GitHub Pages 測試台](https://tboydar.github.io/jevai-typesafe-info-zh-tw/) 會將金鑰和輸入內容直接送往所選端點。請先確認網址可信任，並使用不含個資的範例。
+- **閱讀案例與出處**　[四個應用案例](docs/04-use-cases.md) · [來源整理](docs/sources.md) · [授權條款](LICENSE)
+
 
 ---
 
 ## Jev 是什麼？
 
-一般的大型語言模型（LLM）設計來**跟人說話**。**Jev 設計來給機器呼叫**：你給它一些脈絡（你的程式狀態）以及你確實需要回答的問題，它回傳的是**結構化數值而不是散文**。因為答案的形狀由你的請求固定下來，Jev 無法幻覺出一個格式，也不可能吐出無效的型別。
+一般的大型語言模型（LLM）設計來**跟人說話**。**Jev 設計來給機器呼叫**：你給它一些脈絡（你的程式狀態）以及你確實需要回答的問題，它回傳的是**結構化數值而不是散文**。請求指定預期的回答型別。接收端仍應檢查回應格式、數值範圍與錯誤狀態。
 
 **一句話總結：Jev 以語言模型的方式閱讀語言，但「不生成文字」— 它回傳帶校準機率與信心值的型別化答案，讓軟體可以直接採取行動。**
 
+以下效能與費用數字引自[社群資料](docs/sources.md)，未經本專案獨立測量。
+
 - **速度**：70–500 ms（可比任務上約比前沿 LLM 快 40–200 倍）
 - **成本**：$0.042 / 百萬 input tokens，輸出免費（約每筆決策 $0.0004）
-- **安全性**：不會幻覺出格式、不會有型別錯誤（結構上保證）
+- **輸出格式**：依請求選定的問題型別回傳結構化資料。
 - **開發者**：TypeSafe AI（由前 OpenAI 研究員 Diogo Almeida 創辦），2026 年 9 月推出
 
 ---
@@ -50,7 +55,7 @@
 ## 核心特性
 
 - **不生成文字** — 沒有訊息、說明、摘要或程式碼
-- **不可能回傳無效形狀** — 輸出型別事先固定
+- **預先指定輸出型別** — 接收端應驗證內容與格式
 - **每次答案都有校準機率** + 信心值
 - **只有三種原語** — noul、choice、score
 - **所有問題並行解析** — 對同一份共享 state
@@ -105,13 +110,11 @@ curl -X POST https://api.typesafe.ai/v1/systemone \
 
 ```bash
 cd demo
-bun install
-
-# 選用：設定真實 API 金鑰；未設定時會進入離線模擬模式
-export TYPESAFE_API_KEY=your_key_here
-
+bun install --frozen-lockfile
 bun run dev
 ```
+
+要測試實際 API 時，請在 `demo/` 內把 `.env.example` 複製為 `.env`，填入自己的 `TYPESAFE_API_KEY` 並重啟服務。請勿將金鑰寫入範例檔或提交到 Git。
 
 打開 http://localhost:3000 即可編輯 state 與問題、送出決策請求。`demo/.env.example` 列出支援的環境變數（`TYPESAFE_API_KEY`、選用的 `PORT`）；若想用 `.env` 管理，可複製範例後填入自己的金鑰。
 
@@ -126,7 +129,7 @@ bun run dev
 | 主要功能 | 文字生成 | 決策解析 |
 | 輸出形式 | 不受限制的散文或程式碼 | 每次呼叫固定 JSON schema |
 | 輸出成本 | 按生成的 token 計費 | 免費 |
-| 格式錯誤 | 可能發生；需要防禦式解析 | 結構上不可能 |
+| 格式錯誤 | 可能發生；需要防禦式解析 | 使用預定型別，仍需檢查回應 |
 | 信心值 | 不提供 | 校準值 + 機率分布 |
 | 延遲 | 秒級；隨輸出成長 | 毫秒級；平坦 |
 | 每多一個問題 | 延遲上升 | 免費；並行執行 |
@@ -190,8 +193,8 @@ bun run dev
 
 | 功能 | 本機 `bun run dev` | GitHub Pages 靜態 |
 |------|------------------|-------------------|
-| API Token | 由後端讀 `TYPESAFE_API_KEY` | 使用者在網頁「連線設定」填入（存 localStorage） |
-| 端點選擇 | 固定官方端點 | 可選**官方端點**或**填自訂端點** |
+| API Token | 由後端讀 `TYPESAFE_API_KEY` | 使用者在網頁「連線設定」填入（僅用於目前頁面） |
+| 端點選擇 | 固定官方端點 | 可選官方端點或自訂 HTTPS 端點 |
 | 無金鑰 | 離線模擬模式 | 需填 Token 才能呼叫 |
 | CORS | 由後端 proxy 解決 | 靠 API 允許跨域（自訂端點若擋 CORS 則無法直接呼叫） |
 
@@ -205,11 +208,11 @@ bun run dev
 
 ### API Token 會送到哪裡？
 
-GitHub Pages 靜態模式下，Token 只保存在瀏覽器的 localStorage；送出請求時會作為 `Authorization` 標頭送到你選擇的 API 端點。本機 proxy 模式則由後端讀取 `TYPESAFE_API_KEY`，前端不需要填 Token。
+靜態頁面會以 `Authorization` 標頭將 Token 送至所選的 HTTPS 端點，不再寫入 `localStorage`。變更端點時會清空 Token，請先選好端點再輸入金鑰。頁面載入時會嘗試清除舊版留下的 `jevai_settings`。本機模式由後端讀取 `TYPESAFE_API_KEY`。
 
 ### 自訂端點為什麼可能呼叫失敗？
 
-瀏覽器直接呼叫 API 時受 CORS 限制。若自訂端點未允許跨域請求，請改用本機 `bun run dev`，由後端 proxy 呼叫。
+請使用允許跨域請求的 HTTPS 最終網址。靜態頁面不會跟隨重新導向。本機代理固定連到官方端點，無法代送到自訂網址。
 
 ### 模擬回答可以拿來評估模型品質嗎？
 

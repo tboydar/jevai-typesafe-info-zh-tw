@@ -37,7 +37,7 @@
 
 4. **GitHub Pages 部署 + 使用者自填 Token／端點**
    - 前端改為**雙模式**：本機 server proxy 模式 vs GitHub Pages 靜態模式（自動偵測 `/api/health` 是否存在）。
-   - 新增「⚙ 連線設定」面板：使用者填 API Token（存 localStorage；呼叫時送到所選 API 端點）、可選**預設官方端點**或**自訂端點**。
+   - 新增「⚙ 連線設定」面板：使用者填 API Token（初版使用 localStorage，現行版已移除持久儲存）、可選**預設官方端點**或**自訂端點**。
    - GitHub Actions（`.github/workflows/pages.yml`）自動部署 `demo/public/` → GitHub Pages。
    - 線上版已成功部署並驗證首頁 / app.js / style.css 均 200 OK。
 

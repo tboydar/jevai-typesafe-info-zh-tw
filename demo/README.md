@@ -15,14 +15,11 @@
 
 ```bash
 cd demo
-bun install
-
-# 有 API 金鑰時，二擇一：
-export TYPESAFE_API_KEY=your_key_here
-# 或：cp .env.example .env，然後編輯 .env 填入自己的金鑰
-
+bun install --frozen-lockfile
 bun run dev        # http://localhost:3000
 ```
+
+要測試實際 API 時，請把 [`.env.example`](.env.example) 複製為 `.env`，在本機填入自己的 `TYPESAFE_API_KEY` 並重啟服務。請勿修改範例檔或提交金鑰。
 
 `.env.example` 列出支援的環境變數：`TYPESAFE_API_KEY`（API 金鑰）與 `PORT`（選用，預設 `3000`）。`.env` 已列入 `.gitignore`，不應提交金鑰。沒有 API 金鑰時可跳過設定，直接啟動後會進入離線模擬模式。
 
@@ -32,8 +29,8 @@ bun run dev        # http://localhost:3000
 
 部署的 `demo/public/` 是**純靜態前端**，會自動偵測沒有後端後切換到「靜態模式」：
 
-- 在網頁上「連線設定」填入你自己的 **API Token**（只存於瀏覽器 localStorage；呼叫時作為 `Authorization` 標頭送到你選擇的 API 端點）
-- **端點可選**：預設官方 `https://api.typesafe.ai/v1/systemone`，或選「自訂端點…」填其他 URL
+- 在網頁上「連線設定」填入你自己的 **API Token**（頁面不會將它寫入瀏覽器儲存空間。呼叫時作為 `Authorization` 標頭送到你選擇的 API 端點）
+- **端點可選**：預設官方 `https://api.typesafe.ai/v1/systemone`，或選「自訂端點…」填入可信任的 HTTPS 網址。變更端點會清空 Token，請先確認網址再輸入金鑰。請求不會跟隨重新導向。
 - 直接由瀏覽器呼叫該端點（需該端點允許 CORS）
 
 > 部署方式：GitHub Pages 由 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 自動發布（push 到 `main` 時觸發）。

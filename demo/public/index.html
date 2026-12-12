@@ -24,7 +24,7 @@
     <div class="row-head">
       <h2>⚙ 連線設定</h2>
       <details id="conn-help"><summary>說明</summary>
-        <p class="hint">API Token 只儲存在你的瀏覽器（localStorage）；靜態模式呼叫時，只會作為 Authorization 標頭送到你選擇的 API 端點。端點可選預設官方端點，或自行填寫。</p>
+        <p class="hint">靜態模式會將 Token 與測試資料送到所選端點。請先確認端點可信任，再輸入 Token。變更端點時會清空 Token，頁面也不會將它存入 localStorage。</p>
       </details>
     </div>
     <div class="conn-grid">
@@ -41,7 +41,7 @@
           <option value="https://api.typesafe.ai/v1/systemone">官方 TypeSafe — https://api.typesafe.ai/v1/systemone</option>
           <option value="__custom__">自訂端點…</option>
         </select>
-        <input id="endpoint" type="url" placeholder="自訂端點 URL（例如其他 gateway）" spellcheck="false" hidden />
+        <input id="endpoint" type="url" placeholder="可信任的 HTTPS 端點" spellcheck="false" hidden />
       </div>
     </div>
     <p id="conn-msg" class="status"></p>

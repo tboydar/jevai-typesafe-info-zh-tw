@@ -19,45 +19,33 @@ let mode = "proxy"; // 'proxy' | 'static' | 'mock'
 let questionRows = [];
 
 /* ── 設定（Token + 端點）──────────────────── */
-function loadSettings() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
-  catch { return {}; }
-}
-function saveSettings(s) {
-  localStorage.setItem(LS_KEY, JSON.stringify(s));
-}
 function getToken() { return ($("#token").value || "").trim(); }
+
 function getEndpoint() {
-  const preset = $("#endpoint-preset").value;
-  if (preset !== "__custom__") return preset;
-  const e = ($("#endpoint").value || "").trim();
-  return e || DEFAULT_ENDPOINT;
+  if ($("#endpoint-preset").value !== "__custom__") return DEFAULT_ENDPOINT;
+
+  const raw = $("#endpoint").value.trim();
+  if (!raw) throw new Error("請先填入可信任的 HTTPS 端點。");
+  const url = new URL(raw);
+  if (url.protocol !== "https:" || url.username || url.password) {
+    throw new Error("請使用不含帳號密碼的 HTTPS 端點。");
+  }
+  return url.href;
 }
 
 function initSettings() {
-  const s = loadSettings();
-  if (s.token) $("#token").value = s.token;
-  if (s.endpoint && s.endpoint !== DEFAULT_ENDPOINT) {
-    $("#endpoint-preset").value = "__custom__";
-    $("#endpoint").value = s.endpoint;
-    $("#endpoint").hidden = false;
-  }
-  $("#token").oninput = () => { const t = loadSettings(); t.token = getToken(); saveSettings(t); };
+  // Older versions persisted credentials on the shared GitHub Pages origin.
+  try { localStorage.removeItem(LS_KEY); } catch { /* Storage may be disabled. */ }
+
+  const token = $("#token");
   $("#endpoint-preset").onchange = () => {
-    const custom = $("#endpoint-preset").value === "__custom__";
-    $("#endpoint").hidden = !custom;
-    persistEndpoint();
+    $("#endpoint").hidden = $("#endpoint-preset").value !== "__custom__";
+    token.value = "";
   };
-  $("#endpoint").oninput = persistEndpoint;
+  $("#endpoint").oninput = () => { token.value = ""; };
   $("#toggle-token").onclick = () => {
-    const t = $("#token");
-    t.type = t.type === "password" ? "text" : "password";
+    token.type = token.type === "password" ? "text" : "password";
   };
-}
-function persistEndpoint() {
-  const t = loadSettings();
-  t.endpoint = getEndpoint();
-  saveSettings(t);
 }
 
 /* ── 模式偵測 ────────────────────────────── */
@@ -89,7 +77,7 @@ function renderModeBanner() {
     dot.style.background = "var(--ok)";
     $("#mode-text").textContent = "真實模式：已偵測到後端 proxy，將由本機伺服器呼叫 api.typesafe.ai。";
   }
-  $("#conn-msg").textContent = mode === "static" ? "Token 僅存於本瀏覽器 localStorage；呼叫時只會送到你選擇的 API 端點。" : "此模式由後端 proxy 處理金鑰，前端不需填 Token。";
+  $("#conn-msg").textContent = mode === "static" ? "請先確認端點，再填入 Token。變更端點會清空 Token，本頁不會將它寫入瀏覽器儲存空間。" : "此模式由後端 proxy 處理金鑰，前端不需填 Token。";
 }
 
 /* ── 問題列 ─────────────────────────────── */
@@ -236,6 +224,7 @@ async function run() {
         return;
       }
       res = await fetch(getEndpoint(), {
+        redirect: "error",
         method: "POST",
         headers: {
           "Content-Type": "application/json",
