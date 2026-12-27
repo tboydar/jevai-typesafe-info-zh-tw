@@ -25,6 +25,18 @@
 | guardrail / gate | 護欄 / 閘門 |
 | state | 狀態（模型讀取的程式脈絡） |
 
+### 關鍵名詞定義
+
+| 名詞 | 本文件用法 |
+|---|---|
+| System One | TypeSafe 官方文件中的決策模型能力名稱；不泛指所有 System 1 理論或分類器。 |
+| Decision API | 有歧義。本倉庫只在有官方 endpoint 證據時指 TypeSafe 的 `POST /v1/systemone`。 |
+| Noul | yes/no 問題的 yes 機率，0–1；不是信心值。 |
+| Choice | 固定類別中選一項；官方文件列有各選項機率與 confidence。 |
+| Score | 在有序描述等級上的機率加權位置，可為小數；範圍由等級數決定。 |
+| unknown | 缺乏足夠證據確認身分、能力、協定或容量；不可自動視為可用。 |
+| manual review | 人工裁定/升級結果；不是模型類別猜測。 |
+
 ## 官方資源（非本倉庫所有）
 
 - 官網：https://typesafe.ai

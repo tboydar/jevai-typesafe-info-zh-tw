@@ -4,6 +4,9 @@
 
 - **後端**：Bun + [Hono](https://hono.dev)，代理 `POST /api/systemone` 到 `https://api.typesafe.ai/v1/systemone`
 - **前端**：單頁正體中文 UI（無框架、無 build step），可編輯 state 與任意數量問題，視覺化呈現型別化決策與機率分布
+- `src/routing-policy.ts` 是離線參考函式，示範依明確能力、API 存取、協定和容量選候選、估算已知 API rate card 下費用並限制 retry；它不呼叫服務、不讀取訂閱，也未串接到 Hono proxy。
+- 此 repo 沒有 agent executor、subagent spawn API 或執行層硬限制；子代理配額僅是未實作的設計建議。
+- `score` 是有序等級機率的加權位置，不是信心值；回應中的 `confidence` 是另一欄位，不能當成分類正確率或直接行動保證。
 
 ## 快速開始
 
@@ -33,11 +36,11 @@ bun run dev        # http://localhost:3000
 - **端點可選**：預設官方 `https://api.typesafe.ai/v1/systemone`，或選「自訂端點…」填入可信任的 HTTPS 網址。變更端點會清空 Token，請先確認網址再輸入金鑰。請求不會跟隨重新導向。
 - 直接由瀏覽器呼叫該端點（需該端點允許 CORS）
 
-> 部署方式：GitHub Pages 由 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 自動發布（push 到 `main` 時觸發）。
+> 部署方式：[`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 只在 push 到 `main` 或手動觸發時發布；pull request 沒有 Pages 預覽。
 
 ### 沒有金鑰也能跑（離線模擬模式）
 
-不設定 `TYPESAFE_API_KEY` 直接 `bun run dev` 即可。此時 `/api/systemone` 會回傳**模擬的決策回答**（見 `src/mock.ts`），頁面上方會顯示「離線模擬模式」橫幅，方便先測試 UI 流程。模擬回答不代表真實模型輸出。
+不設定 `TYPESAFE_API_KEY` 直接 `bun run dev` 即可。此時 `/api/systemone` 會回傳**合成 mock 回答**（見 `src/mock.ts`），頁面上方會顯示「離線模擬模式」橫幅，方便先測試 UI 流程。Mock 中的分數、機率與信心值都不是 Jev 模型輸出或評測結果。
 
 ## API
 
@@ -80,8 +83,16 @@ demo/
 
 ## 開發驗證
 
-```bash
-bunx tsc --noEmit
-```
+CI 使用 Bun 1.4.3（與目前 lockfile 相容），執行完整檢查：
 
-本 demo 目前沒有自動化測試；型別檢查可驗證 `src/` 的 TypeScript 程式碼。
+~~~sh
+bun install --frozen-lockfile
+bun run typecheck
+bun build src/index.ts --target=bun --outdir /tmp/jev-demo-build
+bun run test
+node --check public/app.js
+~~~
+
+`typecheck` 使用固定版本的 TypeScript CLI。GitHub Pages 發布的是 `demo/public/` 靜態檔，沒有建置步驟；上面的 Bun bundle 命令檢查 Hono server，不是 Pages artifact。
+
+本 repo 沒有 lint 設定或 lint script。離線測試只使用合成資料，檢查政策 helper 與 Hono mock smoke path；它們不驗證 Jev、Laya、OpenAI、Microsoft 的真實表現、API 額度或 executor 限制。
